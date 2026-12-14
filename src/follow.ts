@@ -40,9 +40,10 @@ export function lessonShapes(l: Lesson): Shapes {
     const mm = v.title.match(/^([A-G][♯♭#]?(?:maj7|m7|m|7|sus4|sus2|add9)?)(?=[\s·,(의])(?!\s*키)/);
     if (mm) add(mm[1], v.pts);
   }
-  if (l.lick) {
-    const cs = [...l.lick.chords].sort((a, b) => a[0] - b[0]);
-    for (const n of l.lick.notes) {
+  for (const lk of [l.lick, ...(l.more ?? [])]) {
+    if (!lk) continue;
+    const cs = [...lk.chords].sort((a, b) => a[0] - b[0]);
+    for (const n of lk.notes) {
       const c = [...cs].reverse().find(([at]) => at <= n.at);
       if (c) add(c[1], [n]);
     }

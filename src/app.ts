@@ -293,7 +293,7 @@ function legend(l: Lesson) {
 
 function lessonView(raw: L) {
   const l = transLesson(raw);
-  shownLick = l.lick;
+  shownLicks = l.lick ? [l.lick, ...(l.more ?? [])] : [];
   const ci = chapterOf(l.id);
   const ch = CHAPTERS[ci];
   const idx = ch.lessons.indexOf(l.id);
@@ -321,18 +321,18 @@ function lessonView(raw: L) {
     <div class="visuals">${l.visuals.map((v) => figure(v, boards > 2 && typeof v !== 'string' && v.to - v.from <= 8)).join('')}</div>
     ${legend(l)}
 
-    ${
-      l.lick
-        ? `<div class="lick">
-            <div class="lick-head"><span class="tag">릭</span><b>${l.lick.title}</b><span class="key">${lickHome(l)} 키</span>
+    ${shownLicks
+      .map(
+        (lk, i) => `<div class="lick">
+            <div class="lick-head"><span class="tag">${i ? `예제 ${i + 1}` : '릭'}</span><b>${lk.title}</b><span class="key">${lickHome(l)} 키</span>
               <button class="deg-toggle" data-deg>${hideDeg ? '도수 보기' : '도수 가리기'}</button></div>
-            <div class="tab ${hideDeg ? 'hide-deg' : ''}" data-lick="${l.id}"></div>
-            <p class="tab-hint">탭 위 글자는 그 마디에 울리는 <b>코드</b>, 아래 도수는 그 코드 기준입니다. 곡의 중심(집)은 <b>${lickHome(l)} 키</b>입니다.</p>
-            <p class="lick-cap">${l.lick.caption}</p>
-            ${tech ? `<div class="tech"><span class="tag gray">테크닉</span><b>${tech.title}</b><span>${tech.how}</span><span class="ok">✔ ${tech.goal}</span></div>` : ''}
-          </div>`
-        : ''
-    }
+            <div class="tab ${hideDeg ? 'hide-deg' : ''}" data-lick="${i}"></div>
+            ${i ? '' : `<p class="tab-hint">탭 위 글자는 그 마디에 울리는 <b>코드</b>, 아래 도수는 그 코드 기준입니다. 곡의 중심(집)은 <b>${lickHome(l)} 키</b>입니다.</p>`}
+            <p class="lick-cap">${lk.caption}</p>
+            ${!i && tech ? `<div class="tech"><span class="tag gray">테크닉</span><b>${tech.title}</b><span>${tech.how}</span><span class="ok">✔ ${tech.goal}</span></div>` : ''}
+          </div>`,
+      )
+      .join('')}
 
     ${
       l.stages
@@ -376,14 +376,15 @@ function lessonView(raw: L) {
 
 /* ---------------- 그리기 ---------------- */
 
-let shownLick: Lick | undefined;
+let shownLicks: Lick[] = [];
 
 function fillTabs(root: HTMLElement) {
   for (const el of root.querySelectorAll<HTMLElement>('.tab[data-lick]')) {
     const w = el.clientWidth;
     if (!w || el.dataset.w === String(w)) continue;
     el.dataset.w = String(w);
-    if (shownLick) el.innerHTML = tabLines(shownLick, w);
+    const lk = shownLicks[Number(el.dataset.lick)];
+    if (lk) el.innerHTML = tabLines(lk, w);
   }
 }
 

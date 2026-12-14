@@ -110,7 +110,7 @@ export function transLesson<T extends Lesson>(l: T): T {
   const boards = l.visuals.filter((v): v is Board => typeof v !== 'string');
   if (l.reveal?.board) boards.push(l.reveal.board);
   const frets = boards.flatMap((b) => b.pts.map((p) => p.f));
-  const lickFrets = l.lick ? l.lick.notes.map((n) => n.f) : [];
+  const lickFrets = [l.lick, ...(l.more ?? [])].flatMap((k) => (k ? k.notes.map((n) => n.f) : []));
   const both = pickShift([...frets, ...lickFrets]);
   const boardShift = both ?? (frets.length ? pickShift(frets) : null);
   return {
@@ -127,6 +127,7 @@ export function transLesson<T extends Lesson>(l: T): T {
     },
     visuals: l.visuals.map((v) => (typeof v === 'string' ? tx(v) : transBoard(v, boardShift))),
     lick: l.lick && transLick(l.lick, both),
+    more: l.more?.map((k) => transLick(k, both)),
     routine: l.routine.map(([m, s]) => [m, tx(s)] as [number, string]),
     jams: l.jams?.map((j) => ({ ...j, chords: tx(j.chords) })),
     checks: l.checks.map(tx),
