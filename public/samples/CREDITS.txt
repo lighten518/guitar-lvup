@@ -1,0 +1,3 @@
+Instrument and drum samples: FluidR3_GM soundfont by Frank Wen,
+licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Rendered via gleitz/midi-js-soundfonts and surikov/webaudiofontdata; trimmed to selected notes.
