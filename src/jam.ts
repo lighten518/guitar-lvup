@@ -77,7 +77,7 @@ const shown: { t: number; chord: number; barIn: number; beat: number; countIn: b
 
 function init() {
   if (ctx) return;
-  ctx = new AudioContext({ latencyHint: 'interactive' });
+  ctx = new AudioContext();
   comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14;
   comp.connect(ctx.destination);
@@ -386,58 +386,4 @@ export async function playSteps(steps: PlayStep[], bpm: number, inst: Inst, onSt
     t += len;
   });
   seqTimers.push(window.setTimeout(() => me === seqRun && onStep(-1), (t - now) * 1000 + 300));
-}
-
-/* ---------------- 내 기타 소리 듣기 (오디오 인터페이스 입력 → 출력) ---------------- */
-
-let gtrStream: MediaStream | undefined;
-let gtrSrc: MediaStreamAudioSourceNode | undefined;
-let gtrMono: GainNode | undefined;
-let gtrGain: GainNode | undefined;
-let gtrVol = Number(localStorage.getItem('lvup.gtrVol') ?? '1');
-
-export const guitarOn = () => gtrStream !== undefined;
-export const guitarVol = () => gtrVol;
-
-/** 입력을 받아 바로 내보낸다. 반환: 대략의 지연(ms)과 입력 장치 이름 */
-export async function startGuitar(): Promise<{ ms: number; name: string }> {
-  init();
-  await ctx!.resume();
-  const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-  // 시스템 기본 입력이 아니어도 오디오 인터페이스(라벨에 Rig·Audio·USB 등)를 고른다
-  let stream = await navigator.mediaDevices.getUserMedia({ audio: raw });
-  const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
-  const cur = stream.getAudioTracks()[0];
-  const pick = devs.find((d) => /rig|interface|usb audio|scarlett|focusrite|steinberg|zoom|boss|line ?6|irig/i.test(d.label));
-  if (pick && pick.label !== cur.label) {
-    stream.getTracks().forEach((t) => t.stop());
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { ...raw, deviceId: { exact: pick.deviceId } } });
-  }
-  gtrStream = stream;
-  gtrSrc = ctx!.createMediaStreamSource(stream);
-  // 인터페이스는 기타가 한쪽 채널에만 들어오는 경우가 많다 → 모노로 합쳐 양쪽 귀로
-  gtrMono = ctx!.createGain();
-  gtrMono.channelCount = 1;
-  gtrMono.channelCountMode = 'explicit';
-  gtrMono.channelInterpretation = 'speakers';
-  gtrGain = ctx!.createGain();
-  gtrGain.gain.value = gtrVol;
-  gtrSrc.connect(gtrMono).connect(gtrGain).connect(ctx!.destination);
-  const tr = stream.getAudioTracks()[0];
-  const inLat = (tr.getSettings() as MediaTrackSettings & { latency?: number }).latency ?? 0;
-  const ms = Math.round((inLat + ctx!.baseLatency + (ctx!.outputLatency || 0)) * 1000);
-  return { ms, name: tr.label };
-}
-
-export function stopGuitar() {
-  gtrStream?.getTracks().forEach((t) => t.stop());
-  gtrSrc?.disconnect();
-  gtrGain?.disconnect();
-  gtrStream = gtrSrc = gtrMono = gtrGain = undefined;
-}
-
-export function setGuitarVol(v: number) {
-  gtrVol = Math.max(0, Math.min(4, Math.round(v * 100) / 100));
-  localStorage.setItem('lvup.gtrVol', String(gtrVol));
-  if (ctx && gtrGain) gtrGain.gain.setTargetAtTime(gtrVol, ctx.currentTime, 0.02);
 }

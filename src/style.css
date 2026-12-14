@@ -385,6 +385,3 @@ main.collapsed .keysel { display: none; }
 .rv-a.open { font-size: 16px; color: #202124; line-height: 1.6; padding: 12px 14px; background: #fef7e0; border-radius: 10px; animation: rvopen .5s ease; }
 .rv-a.open b { color: #b06000; margin-right: 8px; }
 @keyframes rvopen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.seg.gtr button.on { background: #fce8e6; color: #c5221f; }
-.gtr-info { font-size: 12px; color: #80868b; align-self: center; }
-.gtr-info.err { color: #d93025; }

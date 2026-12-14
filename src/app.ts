@@ -223,32 +223,8 @@ function jamBar(l: Lesson) {
       ${seg(FEELS.map(([f, t]) => [`feel:${f}`, t]), `feel:${jamUI.feel}`)}
       ${seg([['mode:backing', '배킹'], ['mode:click', '메트로놈']], `mode:${jamMode}`)}
       ${seg([['bars:1', '코드당 1마디'], ['bars:2', '2마디']], `bars:${jamBars}`)}
-      ${gtrHTML()}
     </div>
   </div>`;
-}
-
-/* 내 기타 소리 듣기 */
-let gtrInfo = '';
-function gtrHTML() {
-  if (!jam.guitarOn())
-    return `<div class="seg gtr"><button data-gtr="on">🎸 내 기타 듣기</button></div>${gtrInfo ? `<span class="gtr-info err">${gtrInfo}</span>` : ''}`;
-  return `<div class="seg gtr"><button class="on" data-gtr="off">🎸 내 기타 켜짐</button><button data-gtr="vol:-0.25">−</button><button>${Math.round(jam.guitarVol() * 100)}%</button><button data-gtr="vol:0.25">+</button></div><span class="gtr-info">${gtrInfo}</span>`;
-}
-async function gtrAction(root: HTMLElement, a: string) {
-  const [k, v] = a.split(':');
-  if (k === 'on') {
-    try {
-      const { ms, name } = await jam.startGuitar();
-      gtrInfo = `${name} · 지연 약 ${ms}ms (+ 무선 헤드셋)`;
-    } catch (e) {
-      gtrInfo = (e as Error).name === 'NotAllowedError' ? '마이크 권한을 허용해 주세요' : '입력 장치를 찾지 못했어요';
-    }
-  } else if (k === 'off') {
-    jam.stopGuitar();
-    gtrInfo = '';
-  } else if (k === 'vol') jam.setGuitarVol(jam.guitarVol() + Number(v));
-  render(root);
 }
 
 function jamTick(root: HTMLElement): jam.Tick {
@@ -443,8 +419,6 @@ export function initApp(root: HTMLElement) {
     }
     const rv = hit('[data-rv]');
     if (rv) return revealPlay(root, Number(rv.dataset.rv));
-    const gt = hit('[data-gtr]');
-    if (gt) return void gtrAction(root, gt.dataset.gtr!);
     const ja = hit('[data-jam]');
     if (ja) return jamAction(root, ja.dataset.jam!);
     if (hit('[data-deg]')) {
