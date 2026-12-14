@@ -385,3 +385,6 @@ main.collapsed .keysel { display: none; }
 .rv-a.open { font-size: 16px; color: #202124; line-height: 1.6; padding: 12px 14px; background: #fef7e0; border-radius: 10px; animation: rvopen .5s ease; }
 .rv-a.open b { color: #b06000; margin-right: 8px; }
 @keyframes rvopen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.arrows { display: grid; gap: 8px; padding: 6px 2px; }
+.arrows > div { display: grid; grid-template-columns: 48px 150px 1fr; align-items: center; gap: 10px; font-size: 15px; }
+.arrows span:last-child { color: #80868b; font-size: 13px; }
