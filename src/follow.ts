@@ -8,7 +8,7 @@ const OPEN: Record<number, number> = { 1: 4, 2: 11, 3: 7, 4: 2, 5: 9, 6: 4 };
 const MAX = 20;
 const DEG: Record<number, [Kind, string]> = { 0: ['R', 'R'], 3: ['m3', '♭3'], 4: ['3', '3'], 7: ['5', '5'], 10: ['b7', '♭7'], 11: ['M7', '7'] };
 const PENTA = [0, 2, 4, 7, 9];
-const EXTRA: Record<number, string> = { 1: '♭9', 2: '9', 5: '4', 6: '♭5', 8: '♭6', 9: '6' };
+const EXTRA: Record<number, string> = { 1: '♭2', 2: '2', 5: '4', 6: '♭5', 8: '♭6', 9: '6' };
 
 const chordId = (name: string) => {
   const c = parseChord(name);

@@ -36,7 +36,7 @@ const TAB_PAD = 12;
 
 const OPEN = [64, 59, 55, 50, 45, 40]; // 1번줄 ~ 6번줄
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const DEGREE = ['R', '♭9', '9', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+const DEGREE = ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
 
 function rootPc(chord: string) {
   let pc = LETTER_PC[chord[0]];
