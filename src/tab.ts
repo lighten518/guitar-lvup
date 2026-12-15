@@ -31,7 +31,7 @@ const COLOR: Partial<Record<Kind, string>> = {
 let uid = 0;
 
 const slotWidth = (l: Lick) => (l.slotsPerBar === 4 ? 58 : l.slotsPerBar === 8 ? 36 : 24);
-const TAB_X0 = 40;
+const TAB_X0 = 50;
 const TAB_PAD = 12;
 
 const OPEN = [64, 59, 55, 50, 45, 40]; // 1번줄 ~ 6번줄
@@ -77,12 +77,13 @@ export function tabSVG(l: Lick): string {
   for (let at = 0; at < l.bars * l.slotsPerBar; at += perBeat) {
     const beat = (at % l.slotsPerBar) / perBeat + 1;
     s += `<line x1="${nx(at)}" y1="${TOP}" x2="${nx(at)}" y2="${TOP + 5 * GAP}" stroke="#eceef1" stroke-width="1"/>`;
-    s += `<text x="${nx(at)}" y="${TOP + 5 * GAP + 42}" text-anchor="middle" font-size="10" fill="#9aa0a6">${beat}</text>`;
+    s += `<text x="${nx(at)}" y="${TOP + 5 * GAP + 42}" text-anchor="middle" font-size="10" fill="#9aa0a6">${beat}박</text>`;
   }
+  s += `<text x="${X0 - 46}" y="${TOP + 5 * GAP + 42}" font-size="10" fill="#9aa0a6">박</text>`;
 
   // 줄
   for (let st = 1; st <= 6; st++) s += `<line x1="${X0}" y1="${y(st)}" x2="${right}" y2="${y(st)}" stroke="#bdc1c6"/>`;
-  s += ['T', 'A', 'B'].map((c, i) => `<text x="${X0 - 20}" y="${TOP + GAP * (1.4 + i * 1.1)}" font-size="12" font-weight="700" fill="#9aa0a6">${c}</text>`).join('');
+  for (let st = 1; st <= 6; st++) s += `<text x="${X0 - 46}" y="${y(st) + 3.5}" font-size="10" fill="#9aa0a6">${st}번줄</text>`;
 
   // 마디선
   for (let b = 0; b <= l.bars; b++) {
@@ -95,7 +96,7 @@ export function tabSVG(l: Lick): string {
 
 
   // 도수 줄 (같은 칸에 여러 음이면 낮은 줄부터 R/5 식으로)
-  s += `<text x="${X0 - 34}" y="${TOP + 5 * GAP + 23}" font-size="10" fill="#9aa0a6">도수</text>`;
+  s += `<text x="${X0 - 46}" y="${TOP + 5 * GAP + 23}" font-size="10" fill="#9aa0a6">도수</text>`;
   const byAt = new Map<number, TabNote[]>();
   for (const n of l.notes) byAt.set(n.at, [...(byAt.get(n.at) ?? []), n]);
   for (const [at, ns] of byAt) {

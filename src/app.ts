@@ -327,7 +327,7 @@ function lessonView(raw: L) {
             <div class="lick-head"><span class="tag">${i ? `예제 ${i + 1}` : '릭'}</span><b>${lk.title}</b><span class="key">${lickHome(l)} 키</span>
               <button class="deg-toggle" data-deg>${hideDeg ? '도수 보기' : '도수 가리기'}</button></div>
             <div class="tab ${hideDeg ? 'hide-deg' : ''}" data-lick="${i}"></div>
-            ${i ? '' : `<p class="tab-hint">탭 위 글자는 그 마디에 울리는 <b>코드</b>, 아래 도수는 그 코드 기준입니다. <b>색 있는 숫자</b>는 코드톤(착지음), 검은 숫자는 지나가는 음이라 도수를 신경 쓰지 않아도 됩니다. 곡의 중심(집)은 <b>${lickHome(l)} 키</b>입니다.</p>`}
+            ${i ? '' : `<p class="tab-hint">선 위 숫자는 <b>누를 프렛</b>, 탭 위 글자는 그 마디에 울리는 <b>코드</b>, 아래 도수는 그 코드 기준입니다. <b>색 있는 숫자</b>는 코드톤(착지음), 검은 숫자는 지나가는 음이라 도수를 신경 쓰지 않아도 됩니다. 곡의 중심(집)은 <b>${lickHome(l)} 키</b>입니다.</p>`}
             <p class="lick-cap">${lk.caption}</p>
             ${!i && tech ? `<div class="tech"><span class="tag gray">테크닉</span><b>${tech.title}</b><span>${tech.how}</span><span class="ok">✔ ${tech.goal}</span></div>` : ''}
           </div>`,
