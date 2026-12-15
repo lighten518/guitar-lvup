@@ -93,10 +93,6 @@ figcaption { font-size: 13px; color: #5f6368; text-align: center; margin-top: 4p
 .feel > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .feel b { font-size: 15px; }
 .feel span:last-child { color: #5f6368; font-size: 14px; }
-.same { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 14px; padding: 12px 0 8px; }
-.same > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.same .chord { font-size: 15px; font-weight: 600; }
-.same .arrow { font-size: 22px; color: #9aa0a6; align-self: center; }
 .next { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; padding: 6px 0; }
 .next > div { display: flex; flex-direction: column; gap: 4px; padding: 14px; background: #f8f9fa; border-radius: 8px; }
 .next span { color: #5f6368; font-size: 14px; }
@@ -385,7 +381,3 @@ main.collapsed .keysel { display: none; }
 .rv-a.open { font-size: 16px; color: #202124; line-height: 1.6; padding: 12px 14px; background: #fef7e0; border-radius: 10px; animation: rvopen .5s ease; }
 .rv-a.open b { color: #b06000; margin-right: 8px; }
 @keyframes rvopen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.same { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 8px 0; text-align: center; }
-.same > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.same small { font-size: 13px; color: #5f6368; }
-.same b { font-size: 22px; color: #202124; }
