@@ -101,13 +101,20 @@ export function boardSVG(b: Board, compact = false): string {
     const x1 = x(p.f), y1 = y(p.s), x2 = x(q.f), y2 = y(q.s);
     const len = Math.hypot(x2 - x1, y2 - y1) || 1;
     const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-    const pad = R + 3;
-    // 진행 방향의 왼쪽(위쪽)으로 휘게 해서 다른 점을 피한다
-    const bend = Math.min(26, len * 0.25);
-    const nx = uy, ny = -ux;
-    const sx = x1 + ux * pad, sy = y1 + uy * pad, ex = x2 - ux * (pad + 2), ey = y2 - uy * (pad + 2);
-    const cx = (sx + ex) / 2 + nx * bend * (ny <= 0 ? 1 : -1);
-    const cy = (sy + ey) / 2 + ny * bend * (ny <= 0 ? 1 : -1);
+    // 진행 방향의 왼쪽(위쪽)으로 휘게 해서 다른 점을 피한다. 바로 위아래 칸이면 왼쪽(꼬리표 반대편)으로 크게 돌린다
+    const short = len < R * 4;
+    const bend = short ? R * 4 : Math.min(26, len * 0.25);
+    let nx = uy, ny = -ux;
+    if (Math.abs(ux) < 0.01) (nx = -1), (ny = 0);
+    else if (ny > 0) (nx = -nx), (ny = -ny);
+    const cx = (x1 + x2) / 2 + nx * bend, cy = (y1 + y2) / 2 + ny * bend;
+    // 시작·끝은 점 테두리에서, 곡선이 나가는 방향으로
+    const edge = (px: number, py: number, pad: number) => {
+      const d = Math.hypot(cx - px, cy - py) || 1;
+      return [px + ((cx - px) / d) * pad, py + ((cy - py) / d) * pad];
+    };
+    const [sx, sy] = edge(x1, y1, R + 3);
+    const [ex, ey] = edge(x2, y2, R + 5);
     s += `<path d="M${sx},${sy} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="#5f6368" stroke-width="2" marker-end="url(#${id})"/>`;
   }
 

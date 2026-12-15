@@ -23,6 +23,7 @@ function degPt(s: number, f: number, root: number): Pt {
 }
 
 export type Shapes = Map<string, Pt[]>;
+const BOX = 'box';
 
 /** 레슨 그림(제목이 코드 이름으로 시작)과 릭에 나온 자리를 코드별로 모은다 */
 export function lessonShapes(l: Lesson): Shapes {
@@ -37,6 +38,12 @@ export function lessonShapes(l: Lesson): Shapes {
   };
   for (const v of l.visuals) {
     if (typeof v === 'string' || !v.title) continue;
+    // 레슨이 보여준 펜타 박스: 따라가기 지판도 이 자리만 쓴다
+    if (/펜타|로 볼 때/.test(v.title)) {
+      const box = m.get(BOX) ?? [];
+      for (const p of v.pts) if (!box.some((q) => q.s === p.s && q.f === p.f)) box.push({ s: p.s, f: p.f, k: 'p', t: '' });
+      m.set(BOX, box);
+    }
     const mm = v.title.match(/^([A-G][♯♭#]?(?:maj7|m7|m|7|sus4|sus2|add9)?)(?=[\s·,(의])(?!\s*키)/);
     if (mm) add(mm[1], v.pts);
   }
@@ -94,6 +101,20 @@ function chordPts(name: string, f: Follow, from: number, to: number, shapes: Sha
   const c = parseChord(name);
   if (!c) return [];
   // 레슨에서 이 코드를 친 자리가 있으면 그대로
+  if (f.mode === 'penta') {
+    // 박스 안의 코드톤 + 레슨에서 이 코드 위에 실제로 짚은 코드톤(박스 밖 3도 등)
+    const box = shapes.get(BOX);
+    if (box?.length) {
+      const pts: Pt[] = [];
+      const add = (s: number, fr: number) => {
+        const p = tonePt(s, fr, c.root, c.ivs);
+        if (p && !pts.some((q) => q.s === s && q.f === fr)) pts.push(p);
+      };
+      for (const p of box) add(p.s, p.f);
+      for (const p of shapes.get(chordId(name)) ?? []) if (p.f >= from && p.f <= to) add(p.s, p.f);
+      return pts;
+    }
+  }
   const own = f.mode === 'penta' ? undefined : shapes.get(chordId(name));
   if (own?.length) return f.mode === 'third' ? own.filter((p) => ['R', '3', 'm3'].includes(p.k)) : own;
   if (f.mode === 'shape') return shape(c.root, c.ivs, from, to);
@@ -130,7 +151,9 @@ export function followSVG(f: Follow, shapes: Shapes, chords: string[], chord: st
   if (f.mode === 'penta') {
     const k = keyPc();
     const scale: Pt[] = [];
-    for (let s = 1; s <= 6; s++)
+    const box = shapes.get(BOX);
+    if (box?.length) for (const p of box) { if (!pts.some((q) => q.s === p.s && q.f === p.f)) scale.push(p); }
+    else for (let s = 1; s <= 6; s++)
       for (let fr = w.from; fr <= w.to; fr++)
         if (PENTA.includes((pcAt(s, fr) - k + 12) % 12) && !pts.some((p) => p.s === s && p.f === fr)) scale.push({ s, f: fr, k: 'p', t: '' });
     pts = [...scale, ...pts];
