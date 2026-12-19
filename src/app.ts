@@ -318,7 +318,7 @@ function lessonView(raw: L) {
     ${l.why ? `<p class="why"><b>왜?</b>${l.why}</p>` : ''}
     ${l.reveal ? revealCard(l) : ''}
 
-    <div class="visuals">${l.visuals.map((v) => figure(v, boards > 2 && typeof v !== 'string' && v.to - v.from <= 8)).join('')}</div>
+    <div class="visuals">${l.visuals.map((v) => figure(v, boards > 2 && typeof v !== 'string' && !v.big && v.to - v.from <= 8)).join('')}</div>
     ${legend(l)}
 
     ${shownLicks

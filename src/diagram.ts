@@ -20,6 +20,7 @@ export interface Board {
   to: number;
   pts: Pt[];
   arrows?: [number, number][]; // pts 인덱스
+  big?: boolean; // 작은 그림 모음 속에서도 크게 (화살표가 짧아서 안 보일 때)
   tagTop?: boolean; // 꼬리표를 점 위 가운데에 (옆 칸끼리 겹칠 때)
 }
 
@@ -102,10 +103,10 @@ export function boardSVG(b: Board, compact = false): string {
     const len = Math.hypot(x2 - x1, y2 - y1) || 1;
     const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
     // 진행 방향의 왼쪽(위쪽)으로 휘게 해서 다른 점을 피한다. 바로 위아래 칸이면 왼쪽(꼬리표 반대편)으로 크게 돌린다
-    const short = len < R * 4;
+    const short = Math.abs(ux) < 0.01; // 같은 프렛 위아래
     const bend = short ? R * 4 : Math.min(26, len * 0.25);
     let nx = uy, ny = -ux;
-    if (Math.abs(ux) < 0.01) (nx = -1), (ny = 0);
+    if (short) (nx = -1), (ny = 0);
     else if (ny > 0) (nx = -nx), (ny = -ny);
     const cx = (x1 + x2) / 2 + nx * bend, cy = (y1 + y2) / 2 + ny * bend;
     // 시작·끝은 점 테두리에서, 곡선이 나가는 방향으로
